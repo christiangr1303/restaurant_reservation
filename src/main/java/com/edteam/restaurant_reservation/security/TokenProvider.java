@@ -17,6 +17,7 @@ import io.jsonwebtoken.SignatureAlgorithm;
 
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 
 import java.security.Key;
 import java.util.Collections;
@@ -42,6 +43,7 @@ public class TokenProvider {
 	
 	// Inicializa la clave y el parser JWT con la clave secreta
 	// La clave se deriva del secreto configurado y se utiliza para firmar y verificar los tokens JWT
+	@PostConstruct
 	public void init() {
 		key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
 		jwtParser = Jwts.parserBuilder().setSigningKey(key).build();
@@ -58,7 +60,7 @@ public class TokenProvider {
 				.setSubject(authentication.getName())
 				.claim("role", role)
 				.setExpiration(new Date(System.currentTimeMillis() + jwtValidityInSeconds * 1000))
-				.signWith(key, SignatureAlgorithm.HS512)
+				.signWith(key, SignatureAlgorithm.HS256) //SignatureAlgorithm.HS512
 				.compact();
 	}
 	
