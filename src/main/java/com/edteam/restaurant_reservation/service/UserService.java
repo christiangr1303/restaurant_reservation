@@ -39,11 +39,15 @@ public class UserService {
 	}
 	
 	public AuthResponseDTO signIn(AuthRequestDTO authRequest) {
+		
+		// Objeto de autenticación no autenticado
 		UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
 				authRequest.getEmail(),
 				authRequest.getPassword()
 		);
+		// AuthenticationManager valida credenciales
 		Authentication authentication = authenticateManagerBuilder.getObject().authenticate(authenticationToken);
+		// Guarda al usuario autenticado en el contexto
 		SecurityContextHolder.getContext().setAuthentication(authentication);
 		
 		String accessToken = tokenProvider.createAccessToken(authentication);

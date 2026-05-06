@@ -43,10 +43,10 @@ public class TokenProvider {
 	
 	// Inicializa la clave y el parser JWT con la clave secreta
 	// La clave se deriva del secreto configurado y se utiliza para firmar y verificar los tokens JWT
-	@PostConstruct
+	@PostConstruct // Se ejecuta una sola vez al iniciar la app
 	public void init() {
-		key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
-		jwtParser = Jwts.parserBuilder().setSigningKey(key).build();
+		key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret)); // De string -> Key(objeto criptográfico)
+		jwtParser = Jwts.parserBuilder().setSigningKey(key).build(); // Sirve para leer token, verificar firma y validar
 	}
 	
 	// Este token se utiliza para identificar y autenticar al usuario en solicitudes
@@ -69,12 +69,15 @@ public class TokenProvider {
 	// Y crea un objeto de autenticación que se utiliza para verificar
 	// los permisos del usuario en la aplicación
 	public Authentication getAuthentication(String token) {
-		Claims claims = jwtParser.parseClaimsJws(token).getBody();
-		
+		Claims claims = jwtParser.parseClaimsJws(token).getBody(); // Decodifica el JWT usando mi key
 		String role = claims.get("role").toString();
+		
+		// Convierte a formato SpringSecurity
 		List<GrantedAuthority> authorities = Collections.singletonList(new SimpleGrantedAuthority(role));
 		
 		User principal = new User(claims.getSubject(),"", authorities);
+		
+		// Crea un authentication ya autenticado
 		return new UsernamePasswordAuthenticationToken(principal, token, authorities);
 	}
 	

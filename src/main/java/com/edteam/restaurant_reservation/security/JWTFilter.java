@@ -40,6 +40,7 @@ public class JWTFilter extends GenericFilterBean {
 			SecurityContextHolder.getContext().setAuthentication(authentication);
 		}
 		
+		// Continua el flujo hacia el controller
 		chain.doFilter(request, response);
 		
 	}	
